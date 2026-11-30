@@ -37,6 +37,7 @@ class AppointmentServiceTest {
 
 	private AppointmentService service;
 
+	/** Start each test with an empty service that uses the fixed clock */
 	@BeforeEach
 	void setUp() {
 		service = new AppointmentService(FIXED_CLOCK);
@@ -49,6 +50,7 @@ class AppointmentServiceTest {
 
 	// ===== Add, get, and delete =====
 
+	/** An added appointment can be found by its ID */
 	@Test
 	void testAddAndGetAppointment() {
 		Appointment appointment = at("1", 9, 0);
@@ -57,23 +59,27 @@ class AppointmentServiceTest {
 		assertEquals(1, service.size());
 	}
 
+	/** Adding null is rejected */
 	@Test
 	void testAddNullAppointment() {
 		assertThrows(IllegalArgumentException.class, () -> service.addAppointment(null));
 	}
 
+	/** Two appointments can't share an ID */
 	@Test
 	void testAddDuplicateId() {
 		service.addAppointment(at("1", 9, 0));
 		assertThrows(IllegalArgumentException.class, () -> service.addAppointment(at("1", 14, 0)));
 	}
 
+	/** Appointments can't start in the past */
 	@Test
 	void testAddPastAppointment() {
 		Appointment past = new Appointment("1", NOW.minusDays(1), ONE_HOUR, "Test");
 		assertThrows(IllegalArgumentException.class, () -> service.addAppointment(past));
 	}
 
+	/** A deleted appointment can no longer be found */
 	@Test
 	void testDeleteAppointment() {
 		service.addAppointment(at("1", 9, 0));
@@ -82,6 +88,7 @@ class AppointmentServiceTest {
 		assertEquals(0, service.size());
 	}
 
+	/** Deleting an appointment frees its time slot for a new one */
 	@Test
 	void testDeleteFreesTimeSlot() {
 		// Proves the TreeMap entry was removed too, not just the HashMap entry
@@ -90,6 +97,7 @@ class AppointmentServiceTest {
 		assertDoesNotThrow(() -> service.addAppointment(at("2", 9, 0)));
 	}
 
+	/** Deleting an ID that doesn't exist is rejected */
 	@Test
 	void testDeleteMissingAppointment() {
 		assertThrows(IllegalArgumentException.class, () -> service.deleteAppointment("missing"));
@@ -97,24 +105,28 @@ class AppointmentServiceTest {
 
 	// ===== Conflict detection =====
 
+	/** Conflict: the new appointment starts while another is still running */
 	@Test
 	void testConflictStartsDuringExisting() {
 		service.addAppointment(at("1", 9, 0)); // 9:00 to 10:00
 		assertThrows(IllegalArgumentException.class, () -> service.addAppointment(at("2", 9, 30)));
 	}
 
+	/** Conflict: the new appointment runs into the start of another */
 	@Test
 	void testConflictEndsDuringExisting() {
 		service.addAppointment(at("1", 9, 0)); // 9:00 to 10:00
 		assertThrows(IllegalArgumentException.class, () -> service.addAppointment(at("2", 8, 30)));
 	}
 
+	/** Conflict: two appointments start at the same time */
 	@Test
 	void testConflictSameStartTime() {
 		service.addAppointment(at("1", 9, 0));
 		assertThrows(IllegalArgumentException.class, () -> service.addAppointment(at("2", 9, 0)));
 	}
 
+	/** Conflict: a long new appointment completely covers a shorter one */
 	@Test
 	void testConflictNewCoversExisting() {
 		service.addAppointment(at("1", 10, 0)); // 10:00 to 11:00
@@ -122,6 +134,7 @@ class AppointmentServiceTest {
 		assertThrows(IllegalArgumentException.class, () -> service.addAppointment(longOne));
 	}
 
+	/** Appointments that only touch, where one ends as the next starts, are allowed */
 	@Test
 	void testBackToBackAppointmentsAllowed() {
 		// Boundary: touching appointments do not overlap
@@ -131,6 +144,7 @@ class AppointmentServiceTest {
 		assertEquals(3, service.size());
 	}
 
+	/** The conflict check still works with 1,000 appointments */
 	@Test
 	void testConflictCheckWithManyAppointments() {
 		// 1,000 back-to-back one-hour appointments, then a conflict near the end.
@@ -146,6 +160,10 @@ class AppointmentServiceTest {
 
 	// ===== Date-range lookups =====
 
+	/**
+	 * A date range returns its appointments in time order,
+	 * no matter the order they were added
+	 */
 	@Test
 	void testAppointmentsBetweenReturnsInTimeOrder() {
 		service.addAppointment(at("late", 15, 0));
@@ -161,6 +179,7 @@ class AppointmentServiceTest {
 		assertEquals("late", result.get(2).getAppointmentId());
 	}
 
+	/** A date range leaves out appointments before or after it */
 	@Test
 	void testAppointmentsBetweenExcludesOutsideRange() {
 		service.addAppointment(at("in", 12, 0));
@@ -174,17 +193,20 @@ class AppointmentServiceTest {
 		assertEquals("in", result.get(0).getAppointmentId());
 	}
 
+	/** A date range with no appointments returns an empty list */
 	@Test
 	void testAppointmentsBetweenEmpty() {
 		assertTrue(service.getAppointmentsBetween(NOW, NOW.plusDays(1)).isEmpty());
 	}
 
+	/** A backward or missing date range is rejected */
 	@Test
 	void testAppointmentsBetweenInvalidRange() {
 		assertThrows(IllegalArgumentException.class, () -> service.getAppointmentsBetween(NOW.plusDays(1), NOW));
 		assertThrows(IllegalArgumentException.class, () -> service.getAppointmentsBetween(null, NOW));
 	}
 
+	/** The next appointment is the soonest one, or null if there are none */
 	@Test
 	void testNextAppointment() {
 		assertNull(service.getNextAppointment()); // None yet
@@ -195,6 +217,10 @@ class AppointmentServiceTest {
 
 	// ===== Rescheduling =====
 
+	/**
+	 * Rescheduling moves the appointment, keeps its description,
+	 * and frees its old time slot
+	 */
 	@Test
 	void testRescheduleMovesAppointment() {
 		service.addAppointment(at("1", 9, 0));
@@ -206,6 +232,7 @@ class AppointmentServiceTest {
 		assertDoesNotThrow(() -> service.addAppointment(at("2", 9, 0)));
 	}
 
+	/** An appointment can move to a time that overlaps only its own old slot */
 	@Test
 	void testRescheduleOverlappingOwnOldTime() {
 		// Moving 9:00-10:00 to 9:30-10:30 overlaps only itself, so it's allowed
@@ -214,6 +241,7 @@ class AppointmentServiceTest {
 		assertEquals(LocalDateTime.of(2026, 12, 15, 9, 30), service.getAppointment("1").getStart());
 	}
 
+	/** A reschedule that conflicts is rejected, and the appointment stays where it was */
 	@Test
 	void testRescheduleIntoConflictLeavesOriginalUnchanged() {
 		service.addAppointment(at("1", 9, 0));
@@ -227,6 +255,7 @@ class AppointmentServiceTest {
 		assertThrows(IllegalArgumentException.class, () -> service.addAppointment(at("3", 9, 0)));
 	}
 
+	/** An appointment can't be moved into the past */
 	@Test
 	void testRescheduleIntoPast() {
 		service.addAppointment(at("1", 9, 0));
@@ -234,12 +263,14 @@ class AppointmentServiceTest {
 				() -> service.rescheduleAppointment("1", NOW.minusHours(1), ONE_HOUR));
 	}
 
+	/** Rescheduling an ID that doesn't exist is rejected */
 	@Test
 	void testRescheduleMissingAppointment() {
 		assertThrows(IllegalArgumentException.class,
 				() -> service.rescheduleAppointment("missing", NOW.plusDays(1), ONE_HOUR));
 	}
 
+	/** Rescheduling with a zero-length duration is rejected */
 	@Test
 	void testRescheduleInvalidDuration() {
 		service.addAppointment(at("1", 9, 0));

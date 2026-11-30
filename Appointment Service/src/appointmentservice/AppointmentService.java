@@ -32,10 +32,16 @@ public class AppointmentService {
 	// Supplies the current time. Tests pass a fixed clock so results are repeatable.
 	private final Clock clock;
 
+	/** Create a service that uses the real current time */
 	public AppointmentService() {
 		this(Clock.systemDefaultZone());
 	}
 
+	/**
+	 * Create a service with a given clock. Tests pass a fixed clock
+	 * so checks against the current time always give the same result.
+	 * @param clock supplies the current time
+	 */
 	public AppointmentService(Clock clock) {
 		this.clock = clock;
 	}

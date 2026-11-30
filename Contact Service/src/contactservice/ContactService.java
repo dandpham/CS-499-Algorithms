@@ -144,16 +144,22 @@ public class ContactService {
 
 	// Index helpers: keep the TreeMap in sync with the HashMap
 
+	/**
+	 * @return the contact's last name in lowercase, used as its TreeMap key
+	 * so searches ignore capitalization
+	 */
 	private static String indexKey(Contact contact) {
 		return contact.getLastName().toLowerCase(Locale.US);
 	}
 
+	/** Add a contact to the last name index, creating the name's set if it's new */
 	private void addToIndex(Contact contact) {
 		contactsByLastName
 				.computeIfAbsent(indexKey(contact), key -> new TreeSet<>(BY_ID))
 				.add(contact);
 	}
 
+	/** Remove a contact from the last name index, and drop the name's set if it's now empty */
 	private void removeFromIndex(Contact contact) {
 		String key = indexKey(contact);
 		Set<Contact> sameName = contactsByLastName.get(key);

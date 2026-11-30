@@ -44,18 +44,22 @@ public final class Contact {
 		return contactId;
 	}
 
+	/** @return the contact's first name */
 	public String getFirstName() {
 		return firstName;
 	}
 
+	/** @return the contact's last name */
 	public String getLastName() {
 		return lastName;
 	}
 
+	/** @return the contact's 10-digit phone number */
 	public String getPhone() {
 		return phone;
 	}
 
+	/** @return the contact's address */
 	public String getAddress() {
 		return address;
 	}
@@ -74,16 +78,23 @@ public final class Contact {
 		this.lastName = validName(lastName, "last name");
 	}
 
+	/** Change the phone number. Must be exactly 10 digits. */
 	public void setPhone(String phone) {
 		this.phone = validPhone(phone);
 	}
 
+	/** Change the address. Must be 30 characters or less. */
 	public void setAddress(String address) {
 		this.address = validAddress(address);
 	}
 
 	// Validation rules, written once and shared by the constructor and setters
 
+	/**
+	 * Check a first or last name
+	 * @return the name if valid
+	 * @throws IllegalArgumentException if it is null or longer than 10 characters
+	 */
 	private static String validName(String name, String fieldName) {
 		if (name == null || name.length() > MAX_NAME_LENGTH) {
 			throw new IllegalArgumentException("Invalid " + fieldName + ".");
@@ -91,6 +102,11 @@ public final class Contact {
 		return name;
 	}
 
+	/**
+	 * Check a phone number
+	 * @return the phone number if valid
+	 * @throws IllegalArgumentException if it isn't exactly 10 digits
+	 */
 	private static String validPhone(String phone) {
 		if (phone == null || !phone.matches(PHONE_PATTERN)) {
 			throw new IllegalArgumentException("Invalid phone number.");
@@ -98,6 +114,11 @@ public final class Contact {
 		return phone;
 	}
 
+	/**
+	 * Check an address
+	 * @return the address if valid
+	 * @throws IllegalArgumentException if it is null or longer than 30 characters
+	 */
 	private static String validAddress(String address) {
 		if (address == null || address.length() > MAX_ADDRESS_LENGTH) {
 			throw new IllegalArgumentException("Invalid address.");
@@ -105,6 +126,7 @@ public final class Contact {
 		return address;
 	}
 
+	/** @return the ID and full name, for readable test failures and logging */
 	@Override
 	public String toString() {
 		return contactId + " (" + firstName + " " + lastName + ")";

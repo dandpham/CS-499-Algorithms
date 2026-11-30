@@ -24,6 +24,7 @@ class ContactServiceTest {
 
 	private ContactService service;
 
+	/** Start each test with an empty service */
 	@BeforeEach
 	void setUp() {
 		service = new ContactService();
@@ -36,6 +37,7 @@ class ContactServiceTest {
 
 	// ===== Add, get, and delete =====
 
+	/** An added contact can be found by its ID */
 	@Test
 	void testAddAndGetContact() {
 		Contact contact = contact("1", "John", "Doe");
@@ -44,22 +46,26 @@ class ContactServiceTest {
 		assertEquals(1, service.size());
 	}
 
+	/** Looking up an ID that doesn't exist returns null */
 	@Test
 	void testGetMissingContact() {
 		assertNull(service.getContact("missing"));
 	}
 
+	/** Adding null is rejected */
 	@Test
 	void testAddNullContact() {
 		assertThrows(IllegalArgumentException.class, () -> service.addContact(null));
 	}
 
+	/** Two contacts can't share an ID */
 	@Test
 	void testAddDuplicateId() {
 		service.addContact(contact("1", "John", "Doe"));
 		assertThrows(IllegalArgumentException.class, () -> service.addContact(contact("1", "Jane", "Smith")));
 	}
 
+	/** A deleted contact can no longer be found */
 	@Test
 	void testDeleteContact() {
 		service.addContact(contact("1", "John", "Doe"));
@@ -68,11 +74,13 @@ class ContactServiceTest {
 		assertEquals(0, service.size());
 	}
 
+	/** Deleting an ID that doesn't exist is rejected */
 	@Test
 	void testDeleteMissingContact() {
 		assertThrows(IllegalArgumentException.class, () -> service.deleteContact("missing"));
 	}
 
+	/** A deleted contact no longer shows up in last name searches */
 	@Test
 	void testDeleteRemovesFromSearch() {
 		// Proves the TreeMap index was updated too, not just the HashMap
@@ -83,6 +91,7 @@ class ContactServiceTest {
 
 	// ===== Update =====
 
+	/** Updating a contact changes every field except the ID */
 	@Test
 	void testUpdateContact() {
 		service.addContact(contact("1", "John", "Doe"));
@@ -94,12 +103,14 @@ class ContactServiceTest {
 		assertEquals("321 Beach Blvd", updated.getAddress());
 	}
 
+	/** Updating an ID that doesn't exist is rejected */
 	@Test
 	void testUpdateMissingContact() {
 		assertThrows(IllegalArgumentException.class,
 				() -> service.updateContact("missing", "Jane", "Smith", "9876543210", "321 Beach Blvd"));
 	}
 
+	/** If any new value is invalid, the whole update is rejected and nothing changes */
 	@Test
 	void testUpdateWithInvalidValueChangesNothing() {
 		// The original version skipped invalid values and still reported success.
@@ -115,6 +126,7 @@ class ContactServiceTest {
 		assertEquals(1, service.searchByLastName("Doe").size());
 	}
 
+	/** Changing a last name moves the contact to its new place in search results */
 	@Test
 	void testUpdateLastNameMovesContactInIndex() {
 		service.addContact(contact("1", "John", "Doe"));
@@ -126,6 +138,7 @@ class ContactServiceTest {
 
 	// ===== Last name search =====
 
+	/** A prefix search finds every last name that starts with it, and nothing else */
 	@Test
 	void testSearchByPrefixFindsAllMatches() {
 		service.addContact(contact("1", "Dan", "Pham"));
@@ -139,6 +152,7 @@ class ContactServiceTest {
 		assertEquals("Phelps", result.get(1).getLastName());
 	}
 
+	/** Searches ignore capitalization */
 	@Test
 	void testSearchIgnoresCapitalization() {
 		service.addContact(contact("1", "Dan", "Pham"));
@@ -146,6 +160,7 @@ class ContactServiceTest {
 		assertEquals(1, service.searchByLastName("PHAM").size());
 	}
 
+	/** Searching a full last name finds only that name, not similar ones */
 	@Test
 	void testSearchFullName() {
 		service.addContact(contact("1", "Dan", "Pham"));
@@ -153,6 +168,7 @@ class ContactServiceTest {
 		assertEquals(1, service.searchByLastName("Pham").size());
 	}
 
+	/** Contacts who share a last name are all found, not overwritten */
 	@Test
 	void testSharedLastNameReturnsEveryone() {
 		// Several contacts can share a last name; none may be overwritten
@@ -163,6 +179,7 @@ class ContactServiceTest {
 		assertEquals(3, service.searchByLastName("Smith").size());
 	}
 
+	/** Deleting one contact with a shared last name keeps the others */
 	@Test
 	void testDeletingOneSharedNameKeepsTheOthers() {
 		service.addContact(contact("1", "John", "Smith"));
@@ -174,18 +191,21 @@ class ContactServiceTest {
 		assertEquals("2", result.get(0).getContactId());
 	}
 
+	/** A search with no matches returns an empty list */
 	@Test
 	void testSearchNoMatches() {
 		service.addContact(contact("1", "Dan", "Pham"));
 		assertTrue(service.searchByLastName("Zz").isEmpty());
 	}
 
+	/** A blank or null search is rejected */
 	@Test
 	void testSearchBlankOrNull() {
 		assertThrows(IllegalArgumentException.class, () -> service.searchByLastName(null));
 		assertThrows(IllegalArgumentException.class, () -> service.searchByLastName("   "));
 	}
 
+	/** The full contact list comes back sorted by last name */
 	@Test
 	void testContactsSortedByLastName() {
 		service.addContact(contact("1", "Sara", "Smith"));
@@ -199,6 +219,7 @@ class ContactServiceTest {
 		assertEquals("Smith", sorted.get(2).getLastName());
 	}
 
+	/** Search still finds the right contact among 1,000 */
 	@Test
 	void testSearchWithManyContacts() {
 		// 1,000 contacts; the search jumps straight to the matching section

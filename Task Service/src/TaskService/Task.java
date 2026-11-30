@@ -50,18 +50,22 @@ public final class Task {
 		return id;
 	}
 
+	/** @return the task's name */
 	public String getName() {
 		return name;
 	}
 
+	/** @return the task's description */
 	public String getDescription() {
 		return description;
 	}
 
+	/** @return the task's priority level */
 	public Priority getPriority() {
 		return priority;
 	}
 
+	/** @return the task's due date */
 	public LocalDate getDueDate() {
 		return dueDate;
 	}
@@ -71,6 +75,7 @@ public final class Task {
 		this.name = validName(name);
 	}
 
+	/** Change the description. Must be 50 characters or less. */
 	public void setDescription(String description) {
 		this.description = validDescription(description);
 	}
@@ -92,6 +97,11 @@ public final class Task {
 
 	// Validation rules, written once and shared by the constructor and setters
 
+	/**
+	 * Check a name
+	 * @return the name if valid
+	 * @throws IllegalArgumentException if it is null or longer than 20 characters
+	 */
 	static String validName(String name) {
 		if (name == null || name.length() > MAX_NAME_LENGTH) {
 			throw new IllegalArgumentException("Name cannot be null or exceed " + MAX_NAME_LENGTH + " characters.");
@@ -99,6 +109,11 @@ public final class Task {
 		return name;
 	}
 
+	/**
+	 * Check a description
+	 * @return the description if valid
+	 * @throws IllegalArgumentException if it is null or longer than 50 characters
+	 */
 	static String validDescription(String description) {
 		if (description == null || description.length() > MAX_DESCRIPTION_LENGTH) {
 			throw new IllegalArgumentException(
@@ -107,6 +122,11 @@ public final class Task {
 		return description;
 	}
 
+	/**
+	 * Check a priority
+	 * @return the priority if valid
+	 * @throws IllegalArgumentException if it is null
+	 */
 	static Priority validPriority(Priority priority) {
 		if (priority == null) {
 			throw new IllegalArgumentException("Priority cannot be null.");
@@ -114,6 +134,11 @@ public final class Task {
 		return priority;
 	}
 
+	/**
+	 * Check a due date
+	 * @return the due date if valid
+	 * @throws IllegalArgumentException if it is null
+	 */
 	static LocalDate validDueDate(LocalDate dueDate) {
 		if (dueDate == null) {
 			throw new IllegalArgumentException("Due date cannot be null.");
@@ -121,6 +146,7 @@ public final class Task {
 		return dueDate;
 	}
 
+	/** @return the ID, name, priority, and due date, for readable test failures and logging */
 	@Override
 	public String toString() {
 		return id + " (" + name + ", " + priority + ", due " + dueDate + ")";

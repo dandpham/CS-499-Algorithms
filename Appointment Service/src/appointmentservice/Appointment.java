@@ -47,6 +47,7 @@ public final class Appointment {
 		this.description = description;
 	}
 
+	/** @return the appointment's unique ID */
 	public String getAppointmentId() {
 		return appointmentId;
 	}
@@ -59,6 +60,7 @@ public final class Appointment {
 		return start;
 	}
 
+	/** @return how long the appointment lasts */
 	public Duration getDuration() {
 		return duration;
 	}
@@ -68,10 +70,12 @@ public final class Appointment {
 		return start.plus(duration);
 	}
 
+	/** @return the appointment's description */
 	public String getDescription() {
 		return description;
 	}
 
+	/** @return the ID and time range, for readable test failures and logging */
 	@Override
 	public String toString() {
 		return appointmentId + " (" + start + " to " + getEnd() + ")";
